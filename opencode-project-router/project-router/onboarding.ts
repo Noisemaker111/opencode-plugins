@@ -1,6 +1,7 @@
 import { mkdirSync, existsSync, realpathSync, readFileSync } from 'node:fs'
 import { join, isAbsolute } from 'node:path'
 import { createHash } from 'node:crypto'
+import { homedir } from 'node:os'
 import { writeFileDurable } from '../quest/core/durable-file.mjs'
 import { runArgv, RouterError } from './host'
 import { verifyTarget, type Target } from './resolution'
@@ -9,7 +10,7 @@ import {repositoryURL} from './remote'
 export {repositoryURL} from './remote'
 export type CloneAttempt = { id: string; remote: string; destination: string; state: 'cloning' | 'verified' | 'cancelled' | 'auth-required' | 'partial' | 'failed' | 'unknown'; target?: Target }
 export class Onboarding {
-  constructor(readonly parent = 'C:/Users/you/Projects', readonly run = runArgv) {}
+  constructor(readonly parent = join(homedir(), 'Projects'), readonly run = runArgv) {}
   private git(args: string[], signal?: AbortSignal, clone = false) {
     const env={...process.env};for(const key of Object.keys(env))if(/^GIT_(?:CONFIG_(?:COUNT|KEY_|VALUE_|PARAMETERS)|DIR$|WORK_TREE$|INDEX_FILE$|OBJECT_DIRECTORY$|ALTERNATE_OBJECT_DIRECTORIES$)/.test(key))delete env[key]
     return this.run('git', ['-c', 'core.hooksPath='+(process.platform==='win32'?'NUL':'/dev/null'), '-c', 'core.fsmonitor=false', '-c', 'protocol.file.allow=never', '-c', 'protocol.ext.allow=never', ...args], {
